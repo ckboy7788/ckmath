@@ -1,6 +1,4 @@
 // 數學 4A 第 1 章 空間向量：1-1 空間概念的立體圖
-const deg=x=>(Math.abs(x-Math.round(x))<.05?Math.round(x):x.toFixed(1))+'°';
-const CUBE={A:[0,0,0],B:[1,0,0],C:[1,1,0],D:[0,1,0],E:[0,0,1],F:[1,0,1],G:[1,1,1],H:[0,1,1]},CE=['AB','BC','CD','DA','EF','FG','GH','HE','AE','BF','CG','DH'],CF=['ABCD','EFGH','ABFE','BCGF','CDHG','DAEH'];
 const relAB=e=>['CD','EF','GH'].includes(e)?'p':/[AB]/.test(e)?'x':'s',CR=CE.slice(1);
 const plane=(x,y,z=0)=>[[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];
 Object.assign(SPACE,{
@@ -64,9 +62,6 @@ fold:{name:'正方形紙片沿著對角線 BD 折起',view:[-70,24],k:74,h:276,o
   return{out:[['AC 是邊長的',k.toFixed(2)+' 倍'],['∠ABC',deg(ab)]],say:s.q===180?'紙還是平的，∠ABC 就是正方形的 90°。':'AB、BC 的長度不變，A、C 兩點靠近了，所以 ∠ABC 變小。'}}}
 });
 // ── 例題和題目的附圖（只能拖動） ──
-const EG=(g,P,list,c='gl')=>list.split(' ').forEach(e=>g.seg(P[e[0]],P[e[1]],c)),PTS=(g,P,off={})=>{for(const k in P)g.pt(P[k],k,'',off[k])};
-const boxP=(a,b,c)=>({A:[0,0,0],B:[a,0,0],C:[a,b,0],D:[0,b,0],E:[0,0,c],F:[a,0,c],G:[a,b,c],H:[0,b,c]}),BE='AB BC CD DA EF FG GH HE AE BF CG DH';
-const pic=(name,k,h,o,draw,view=[-66,20])=>({name,k,h,o,view,plain:1,draw:g=>{draw(g);return{}}});
 Object.assign(SPACE,{
 qcube:pic('正立方體 ABCD－EFGH',100,215,[.5,.5,.5],g=>{for(const f of CF)g.poly([...f].map(x=>CUBE[x]),'n');EG(g,CUBE,BE);PTS(g,CUBE)}),
 xpyr:pic('正四角錐 P－ABCD',72,215,[0,0,.6],g=>{const P={P:[0,0,1.45],A:[-1,-1,0],B:[1,-1,0],C:[1,1,0],D:[-1,1,0]};for(const f of['PAB','PBC','PCD','PDA','ABCD'])g.poly([...f].map(x=>P[x]),'n');EG(g,P,'PB PC PD AB BC CD DA');g.seg(P.P,P.A,'gl fat');PTS(g,P)}),
@@ -79,8 +74,6 @@ qth:pic('PA 垂直平面 E，AB 垂直直線 L',8.8,215,[9,3,2],g=>{const P={P:[
 qrh:pic('菱形沿著 BD 折成直角',62,215,[.4,0,.6],g=>{const r=Math.sqrt(3),P={A:[0,0,r],B:[0,-1,0],C:[r,0,0],D:[0,1,0],M:[0,0,0]};g.poly([P.A,P.B,P.D],'y');g.poly([P.C,P.B,P.D],'e');EG(g,P,'AB BC CD DA');g.seg(P.B,P.D,'gl fat');g.seg(P.A,P.M,'ln a');g.seg(P.C,P.M,'ln v');g.seg(P.A,P.C,'gl lt dash');g.right(P.M,[0,0,1],[1,0,0],.2);PTS(g,P)},[-55,22])
 });
 // ── 1-2 到 1-4：坐標軸 x 朝向讀者左前方、y 向右、z 向上（右手系） ──
-const O3=[0,0,0],axes=(g,L=3.4,neg=0)=>{[['x',[1,0,0]],['y',[0,1,0]],['z',[0,0,1]]].forEach(([n,u],i)=>{const e=V.mul(u,Array.isArray(L)?L[i]:L);g.seg(V.mul(u,-neg),e,'gl lt');const a=g.P(e),b=g.P(O3);if(Math.hypot(a[0]-b[0],a[1]-b[1])>16)g.text(e,n,'',[n==='x'?-8:n==='y'?10:-10,n==='x'?8:0])})},xyz=p=>`(${p.map(x=>(x<0?'−':'')+(Number.isInteger(x)?Math.abs(x):Math.abs(x).toFixed(2).replace(/\.?0+$/,''))).join(', ')})`,num=(x,n=2)=>(+x.toFixed(n)<0?'−':'')+Math.abs(x).toFixed(n).replace(/\.0+$/,''),vb=(n,c)=>`<span class="k${c}">${n}</span>`,VW=[28,20];
-const inside=()=>[['從正面看',[0,0]]];
 Object.assign(SPACE,{
 // 1-2 坐標與長方體
 pt3:{name:'空間坐標系中的 P 點',view:VW,k:33,h:310,o:[0,0,0],views:inside,ctl:[{k:'a',n:'x 坐標',min:-3,max:3,step:1,v:3},{k:'b',n:'y 坐標',min:-3,max:3,step:1,v:3},{k:'c',n:'z 坐標',min:-3,max:3,step:1,v:2}],

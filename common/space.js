@@ -23,7 +23,7 @@ function pen(cam,S){const W=360,H=S.h||270,[y,p]=cam.map(x=>x*D2R),k=S.k||60,o=S
   const dots=lbs.filter(l=>l.dot),c0=dots.length?[0,1].map(i=>dots.reduce((a,l)=>a+P(l.q)[i],0)/dots.length):[W/2,H/2];
   // 從某些方向看，幾個點會疊在一起：名稱合併成「A、D」
   const L2=[];for(const l of lbs){const q=P(l.q),m=l.dot&&l.t&&L2.find(x=>x.dot&&x.t&&Math.hypot(P(x.q)[0]-q[0],P(x.q)[1]-q[1])<7);if(m)m.t+='、'+l.t;else L2.push({...l})}
-  const T=L2.map(l=>{const q=P(l.q);let f=l.off;if(!f){const a=q[0]-c0[0],b=q[1]-c0[1],m=Math.hypot(a,b)||1;f=m<6?[12,-8]:[a/m*15,b/m*15]}if(l.v){const w=x=>/[a-z]/.test(x)?10:x===' '?4:/[、]/.test(x)?14:15,C=[...l.t];let x=q[0]+f[0]-C.reduce((a,c)=>a+w(c),0)/2;const y=q[1]+f[1]+5,X=C.map(c=>{const m=x+w(c)/2;x+=w(c);return m});return`<text x="${X.map(n).join(' ')}" y="${n(y)}" text-anchor="middle" class="lb ${l.c}">${l.t}</text>`+C.map((c,i)=>/[a-jl-z]/.test(c)?`<path d="M${n(X[i]-5)} ${n(y-15)}h10m-3.5 -2.8l3.5 2.8l-3.5 2.8" class="va ${l.c}"/>`:'').join('')}return(l.dot?`<circle cx="${n(q[0])}" cy="${n(q[1])}" r="4" class="dkf"/>`:'')+(l.t?`<text x="${n(q[0]+f[0])}" y="${n(q[1]+f[1]+5)}" text-anchor="middle" class="${l.c?'lb '+l.c:'tx nm'}">${l.t}</text>`:'')}).join('');
+  const T=L2.map(l=>{const q=P(l.q);let f=l.off;if(!f){const a=q[0]-c0[0],b=q[1]-c0[1],m=Math.hypot(a,b)||1;f=m<6?[12,-8]:[a/m*15,b/m*15]}if(l.v){const w=x=>/[₁₂]/.test(x)?7:/[a-z]/.test(x)?10:x===' '?4:/[、]/.test(x)?14:15,C=[...l.t];let x=q[0]+f[0]-C.reduce((a,c)=>a+w(c),0)/2;const y=q[1]+f[1]+5,X=C.map(c=>{const m=x+w(c)/2;x+=w(c);return m});return`<text x="${X.map(n).join(' ')}" y="${n(y)}" text-anchor="middle" class="lb ${l.c}">${l.t}</text>`+C.map((c,i)=>/[a-jl-z]/.test(c)?`<path d="M${n(X[i]-5)} ${n(y-15)}h10m-3.5 -2.8l3.5 2.8l-3.5 2.8" class="va ${l.c}"/>`:'').join('')}return(l.dot?`<circle cx="${n(q[0])}" cy="${n(q[1])}" r="4" class="dkf"/>`:'')+(l.t?`<text x="${n(q[0]+f[0])}" y="${n(q[1]+f[1]+5)}" text-anchor="middle" class="${l.c?'lb '+l.c:'tx nm'}">${l.t}</text>`:'')}).join('');
   return g+hid+vis+top.join('')+T+hit}}}
 const SPACE={},vecs=t=>String(t).replace(/\[([A-Za-z]{1,2})\]/g,(m,x)=>tex(`\\vec{${x}}`));
 function mountSpace(el,key){const S=SPACE[key];if(!S)throw Error('沒有這張圖 '+key);const s={...S.init},id=k=>key+'-'+k,cam=[...S.view],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;(S.ctl||[]).forEach(c=>s[c.k]=c.v);if(S.seg)s[S.seg.k]=S.seg.v;
@@ -43,3 +43,11 @@ function mountSpace(el,key){const S=SPACE[key];if(!S)throw Error('沒有這張�
  (S.ctl||[]).forEach(c=>q('#'+id(c.k)).addEventListener('input',e=>{s[c.k]=+e.target.value;paint()}));
  el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{s[S.seg.k]=b.dataset.g;if(S.on)S.on(s);paint()});if(S.btn)q('.play').onclick=()=>{S.btn[1](s);paint()};
  el.turnTo=(a,b)=>{cam[0]=a;cam[1]=b;paint()};paint()}
+// ── 各單元共用：正立方體、長方體、例題附圖 pic、坐標軸 axes（右手系，x 朝向讀者左前方）、數字格式 ──
+const deg=x=>(Math.abs(x-Math.round(x))<.05?Math.round(x):x.toFixed(1))+'°';
+const CUBE={A:[0,0,0],B:[1,0,0],C:[1,1,0],D:[0,1,0],E:[0,0,1],F:[1,0,1],G:[1,1,1],H:[0,1,1]},CE=['AB','BC','CD','DA','EF','FG','GH','HE','AE','BF','CG','DH'],CF=['ABCD','EFGH','ABFE','BCGF','CDHG','DAEH'];
+const EG=(g,P,list,c='gl')=>list.split(' ').forEach(e=>g.seg(P[e[0]],P[e[1]],c)),PTS=(g,P,off={})=>{for(const k in P)g.pt(P[k],k,'',off[k])};
+const boxP=(a,b,c)=>({A:[0,0,0],B:[a,0,0],C:[a,b,0],D:[0,b,0],E:[0,0,c],F:[a,0,c],G:[a,b,c],H:[0,b,c]}),BE='AB BC CD DA EF FG GH HE AE BF CG DH';
+const pic=(name,k,h,o,draw,view=[-66,20])=>({name,k,h,o,view,plain:1,draw:g=>{draw(g);return{}}});
+const O3=[0,0,0],axes=(g,L=3.4,neg=0)=>{[['x',[1,0,0]],['y',[0,1,0]],['z',[0,0,1]]].forEach(([n,u],i)=>{const e=V.mul(u,Array.isArray(L)?L[i]:L);g.seg(V.mul(u,-neg),e,'gl lt');const a=g.P(e),b=g.P(O3);if(Math.hypot(a[0]-b[0],a[1]-b[1])>16)g.text(e,n,'',[n==='x'?-8:n==='y'?10:-10,n==='x'?8:0])})},xyz=p=>`(${p.map(x=>(x<0?'−':'')+(Number.isInteger(x)?Math.abs(x):Math.abs(x).toFixed(2).replace(/\.?0+$/,''))).join(', ')})`,num=(x,n=2)=>(+x.toFixed(n)<0?'−':'')+Math.abs(x).toFixed(n).replace(/\.0+$/,''),vb=(n,c)=>`<span class="k${c}">${n}</span>`,VW=[28,20];
+const inside=()=>[['從正面看',[0,0]]];

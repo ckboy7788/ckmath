@@ -21,3 +21,4 @@
 .qty .sym.dt{font-size:17px!important}.qty .sym.dt mtd{padding:.15em .22em}.eq .ml math{display:block math;text-align:left}.eq .ml math+math{margin-top:.35em;padding-left:1.4em}
 @media(max-width:480px){.eq{font-size:1.02em}.gl4 th:first-child{min-width:4.2em}.gl4 td:last-child{min-width:3.2em}}
 @media print{.eq{break-inside:avoid}}
+.ln.k{stroke:var(--ink);fill:none}h1{text-wrap:balance}
