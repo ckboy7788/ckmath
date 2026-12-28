@@ -6,7 +6,7 @@ const ez=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)},mix=(a,b,k)=>a+(b-a
  st=(x,q)=>Math.round(x/q)*q,TOP=[-90,89.9];
 const S0=key=>{const S=SPACE[key],s={...S.init};(S.ctl||[]).forEach(c=>s[c.k]=c.v);if(S.seg)s[S.seg.k]=S.seg.v;return s};
 let SPK='',SPV=null;
-const sp=(key,s,view,pk,ex='')=>{const S=SPACE[key],q=JSON.stringify([key,s,view,pk,ex]);if(q===SPK)return SPV;SPK=q;if(S.flat)S.view=[0,0];const g=S.flat?null:pen(view||S.view,S),r=S.draw(g,{...S0(key),...s})||{};return SPV={svg:(S.flat?r.svg:g.out())+ex,vb:`0 0 360 ${S.h||270}`,out:(pk||[]).map(i=>r.out[i]).filter(Boolean).map(a=>`<span>${vecs(a[0])} <b>${vecs(a[1])}</b></span>`).join(' ')}};
+const sp=(key,s,view,pk,ex='')=>{const S=SPACE[key],q=JSON.stringify([key,s,view,pk,ex]);if(q===SPK)return SPV;SPK=q;if(S.flat)S.view=[0,0];const g=S.flat?null:pen(view||S.view,S),r=S.draw(g,{...S0(key),...s})||{};return SPV={svg:(S.flat?r.svg:g.out())+ex,vb:`0 0 360 ${(S.h||270)+8}`,out:(pk||[]).map(i=>r.out[i]).filter(Boolean).map(a=>`<span>${vecs(a[0])} <b>${a[1]===""?tex(a[2]):vecs(a[1])}</b></span>`).join(' ')}};
 const dr=G=>({k,u,t,s})=>sp(...G[k](u,s,t));
 // 滑桿直接沿用講義的設定，名稱可以另外寫
 const ct=(key,k,n)=>{const c=SPACE[key].ctl.find(x=>x.k===k);return{k,n:n||c.n,min:c.min,max:c.max,step:c.step,u:c.fmt?'':c.u||'',f:c.fmt}};
@@ -14,6 +14,8 @@ const TX=(x,y,t,c='tx')=>`<text x="${x}" y="${y}" text-anchor="middle" class="${
 // 展示播放時會念題目和理由，補上數學符號的念法
 Object.assign(GK,{cdot:'內積',perp:'垂直',triangle:'三角形',angle:'角',det:'行列式',cos:'cosine ',sin:'sine ',le:'小於或等於',ge:'大於或等於'});
 PRE.push(s=>s.replace(/\$(.+?)\$/g,(m,x)=>{x=x.replace(/\\nl/g,' ').replace(/([A-Z]{4})-([A-Z]{4})/g,'$1 $2').replace(/\\(?:vec\{(\w+)\})\\times/g,'\\vec{$1} 外積 ').replace(/\)\\times\(/g,') 外積 (').replace(/\|\\vec\{(\w+)\}\|/g,' 向量 $1 的長度 ').replace(/\\vec\{(\w+)\}/g,' 向量 $1 ').replace(/([\w)}°])\s*-\s*/g,'$1 減 ').replace(/\+/g,' 加 ').replace(/([\w}]):(?=[\w{])/g,'$1 比 ').replace(/\|([^|]+)\|/g,' $1 的絕對值 ').replace(/\\sqrt\{([^{}]*)\}/g,' 根號 $1 ');return'$'+x+'$'}));
+// 某幾句要用講義的靜態圖時：dx(G,{k:FIG('名稱')})
+const dx=(G,X)=>{const f=dr(G);return o=>X[o.k]||f(o)};
 // 1-1 空間概念
 LS.push(
 {id:'a1a',sec:'a1',s:'幾個點才夠',title:'怎麼決定一個平面',
