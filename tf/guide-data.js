@@ -18,7 +18,7 @@ PRE.push(s=>s.replace(/\$(.+?)\$/g,(m,x)=>{x=x.replace(/\\ /g,' ').replace(/\\nl
 const dx=(G,X)=>{const f=dr(G);return o=>X[o.k]||f(o)};
 // 希臘字母、函數名稱的念法（式子外面的文字也會用到）
 Object.assign(GK,{beta:'beta',div:'除以',log:'log ',abs:'絕對值',pm:'正負',infty:'無限大'});
-PRE.push(s=>s.replace(/π/g,' 拍 ').replace(/α/g,' alpha ').replace(/β/g,' beta ').replace(/\bsin\b(?! *e)/g,'sine').replace(/\\sine/g,'\\sin').replace(/\bcos\b/g,'cosine').replace(/\\cosine/g,'\\cos').replace(/\btan\b/g,'tangent').replace(/\\tangent/g,'\\tan').replace(/°/g,'度'));GK.tan='tangent ';
+PRE.unshift(s=>s.split('$').map((x,i)=>i%2?x.replace(/π/g,' 拍 ').replace(/α/g,'\\alpha ').replace(/β/g,'\\beta '):x.replace(/π/g,' 拍 ').replace(/α/g,' alpha ').replace(/β/g,' beta ').replace(/\bsin\b/g,'sine').replace(/\bcos\b/g,'cosine').replace(/\btan\b/g,'tangent')).join('$').replace(/°/g,'度'));Object.assign(GK,{tan:'tangent ',alpha:'alpha'});
 // 1-1 弧度量
 LS.push(
 {id:'a1a',sec:'a1',s:'弧長是半徑幾倍',title:'弧度的意思',
