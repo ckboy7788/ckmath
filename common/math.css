@@ -27,3 +27,4 @@ mtable.mat mtd,mtable.aug mtd{padding:.12em .42em}mtable.sys mtd{text-align:left
 .scroll th:first-child{min-width:3.9em}
 .pts{margin:.6em 0;padding-left:1.3em}.pts li{margin:.45em 0;line-height:1.75}.pts li::marker{color:var(--ln)}
 msup>:last-child mfrac,msub>:last-child mfrac{font-size:1.3em}
+.gd #left .eq+.eq:has(mfrac,mtable){margin-top:.6em}
