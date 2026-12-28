@@ -38,7 +38,9 @@ PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/C\^\{?(\w+)\}?_\{?(\
 // 三角比：角度名稱、sin² 的念法
 PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\\(sin|cos|tan)\^2/g,'\\$1 平方 ').replace(/\\(sin|cos|tan)\^\{-1\}/g,'反 \\$1 ').replace(/\\triangle/g,' 三角形 ')+'$'));
 PRE.unshift(s=>s.replace(/\+\s*\\cdots/g,' 一直加下去 ').replace(/\\cdots/g,' 一直下去 '));
-PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)'/g,' ($1) 的微分 ').replace(/([a-z])''/g,' $1 double prime ').replace(/([a-z])'/g,' $1 prime ')+'$'));
+PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)'/g,' ($1) 的微分 ').replace(/([a-z])''/g,' $1 \\dprime ').replace(/([a-z])'/g,' $1 \\prime ')+'$'));
+Object.assign(GK,{prime:' prime ',dprime:' double prime ',int:'積分'});
+PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\\int_\{?([^{}^]+?)\}?\^(?:\{([^{}]+)\}|(\w))(.+?)d([xtr])/g,(m,a,b,c,f)=>` ${f} 從 ${a.replace(/^-/,' 負 ')} 積分到 ${b||c} ，`).replace(/\\int(.+?)d([xtr])/g,' $1 的不定積分 ')+'$'));
 // 2-1 微分的定義與運算
 LS.push(
 {id:'a1a',sec:'a1',s:'割線變成切線',title:'切線斜率與導數',
