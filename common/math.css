@@ -28,3 +28,6 @@ mtable.mat mtd,mtable.aug mtd{padding:.12em .42em}mtable.sys mtd{text-align:left
 .pts{margin:.6em 0;padding-left:1.3em}.pts li{margin:.45em 0;line-height:1.75}.pts li::marker{color:var(--ln)}
 msup>:last-child mfrac,msub>:last-child mfrac{font-size:1.3em}
 .gd #left .eq+.eq:has(mfrac,mtable){margin-top:.6em}
+
+/* 求和符號：上下限放在上面和下面 */
+munderover.sgm{padding:.14em .08em}munderover.sgm>mo{font-size:1.5em}munderover.sgm>mrow{font-size:.72em}

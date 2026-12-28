@@ -1,5 +1,5 @@
 // 小型 TeX 轉 MathML，製作講義（build/make.js）和可轉動的圖（space.js）共用。由物理教材的 tex.js 加上 ∠ △ ∥ ∈
-const SY={pi:'π',alpha:'α',beta:'β',gamma:'γ',omega:'ω',theta:'θ',phi:'φ',mu:'μ',ell:'ℓ',Delta:'Δ',Sigma:'Σ',times:'×',le:'≤',ge:'≥',ne:'≠',deg:'°',so:'⇒',to:'→',approx:'≈',propto:'∝',cdots:'⋯',rho:'ρ',tau:'τ',perp:'⊥',infty:'∞',lambda:'λ',angle:'∠',triangle:'△',parallel:'∥',in:'∈',pm:'±',cdot:'•',cap:'∩',cup:'∪',div:'÷',sum:'Σ'},FN=['sin','cos','tan','log'];
+const SY={pi:'π',alpha:'α',beta:'β',gamma:'γ',omega:'ω',theta:'θ',phi:'φ',mu:'μ',ell:'ℓ',Delta:'Δ',Sigma:'Σ',times:'×',le:'≤',ge:'≥',ne:'≠',deg:'°',so:'⇒',to:'→',approx:'≈',propto:'∝',cdots:'⋯',rho:'ρ',tau:'τ',perp:'⊥',infty:'∞',lambda:'λ',angle:'∠',triangle:'△',parallel:'∥',in:'∈',pm:'±',cdot:'•',cap:'∩',cup:'∪',div:'÷',sum:'Σ',int:'∫'},FN=['sin','cos','tan','log','lim'];
 // hue 例 {x:'x',v:'v',a:'a',F:'f'}：這些字母（連同向量箭頭、下標）用 .mx .mv .ma .mf 上色；\res{…} 是合力，用 .mr
 function tex(s,block,hue){const hc=c=>hue&&hue[c]?` class="m${hue[c]}"`:'',plain=h=>h.replace(/ class="m[xvafr]"/g,''),lift=(tag,a,rest)=>{const m=a.match(/^<\w+(?: [a-z]+="[a-z]+")*?( class="m[xvafr]")/);return m?`<${tag}${m[1]}>${row(plain(a))}${plain(rest)}</${tag}>`:`<${tag}>${row(a)}${rest}</${tag}>`};const t=s.match(/\\[A-Za-z]+|\\ |\\%|[{}^_]|[A-Za-z]|[0-9.]+|\s+|./g)||[];let i=0;const ws=()=>{while(t[i]&&!t[i].trim())i++},row=a=>`<mrow>${a}</mrow>`;
  const grp=()=>{ws();if(t[i]==='{'){i++;const r=seq('}');i++;return row(r)}return row(atom())};
@@ -10,6 +10,7 @@ function tex(s,block,hue){const hc=c=>hue&&hue[c]?` class="m${hue[c]}"`:'',plain
   if(/[0-9]/.test(x))return`<mn>${x}</mn>`;if(/[α-ωΑ-Ω]/.test(x))return`<mi>${x}</mi>`;if(/[A-Za-z]/.test(x))return`<mi${hc(x)}>${x}</mi>`;if(x==="'")return'<mi>′</mi>';if(x==='-'){let k=i-2;while(k>=0&&!t[k].trim())k--;const q=t[k];if(q===undefined||/^([(\[=,<>{:]|\\(so|to|ne|le|ge|approx|times))$/.test(q))return'<mo form="prefix" lspace="0" rspace="0">−</mo>'}return`<mo${x==='|'?' stretchy="false" lspace="0" rspace=".06em"':/[()]/.test(x)?' stretchy="false"':''}>${x==='-'?'−':x}</mo>`}
  function seq(end){let o='',fn=0;while(i<t.length&&t[i]!==end){if(!t[i].trim()){i++;continue}const f=FN.includes(t[i].slice(1));let a=atom(),b,p;for(;;){ws();if(t[i]==='_'){i++;b=grp()}else if(t[i]==='^'){i++;p=grp()}else break}
   if(fn&&!/^<mo/.test(a))a='<mspace width=".17em"></mspace>'+a;else if(f&&o&&!/<\/mo>$/.test(o))o+='<mspace width=".17em"></mspace>';fn=f;
+  if(a==='<mi>Σ</mi>'&&(b||p)){o+=`<munderover class="sgm"><mo largeop="false" stretchy="false">Σ</mo>${b||'<mrow></mrow>'}${p||'<mrow></mrow>'}</munderover>`;continue}if(b&&/>lim</.test(a)){o+=`<munder>${a}${b}</munder>`;continue}
   o+=b&&p?lift('msubsup',a,b+p):b?lift('msub',a,b):p?lift('msup',a,p):a}return o}
  const r=seq();if(i<t.length)throw Error('括號不合：'+s);return`<math${block?' display="block"':' displaystyle="true"'}>${r}</math>`}
 if(typeof module!=='undefined')module.exports={tex};
