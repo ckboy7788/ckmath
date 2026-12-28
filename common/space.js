@@ -52,3 +52,28 @@ const boxP=(a,b,c)=>({A:[0,0,0],B:[a,0,0],C:[a,b,0],D:[0,b,0],E:[0,0,c],F:[a,0,c
 const pic=(name,k,h,o,draw,view=[-66,20])=>({name,k,h,o,view,plain:1,draw:g=>{draw(g);return{}}});
 const O3=[0,0,0],axes=(g,L=3.4,neg=0)=>{[['x',[1,0,0]],['y',[0,1,0]],['z',[0,0,1]]].forEach(([n,u],i)=>{const e=V.mul(u,Array.isArray(L)?L[i]:L);g.seg(V.mul(u,-neg),e,'gl lt');const a=g.P(e),b=g.P(O3);if(Math.hypot(a[0]-b[0],a[1]-b[1])>16)g.text(e,n,'',[n==='x'?-8:n==='y'?10:-10,n==='x'?8:0])})},xyz=p=>`(${p.map(x=>(x<0?'−':'')+(Number.isInteger(x)?Math.abs(x):Math.abs(x).toFixed(2).replace(/\.?0+$/,''))).join(', ')})`,num=(x,n=2)=>(+x.toFixed(n)<0?'−':'')+Math.abs(x).toFixed(n).replace(/\.0+$/,''),vb=(n,c)=>`<span class="k${c}">${n}</span>`,VW=[28,20];
 const inside=()=>[['從正面看',[0,0]]];
+// ── 函數圖形共用：PL 建立坐標平面。x、y 是範圍，X(v)、Y(v) 換成畫面坐標；其他方法都回傳自己，可以一直接下去，最後 .out() 取出 svg ──
+const PL=({x:[a,b],y:[c,d],w=360,h=250,l=16,r=16,t=18,m=18,eq=0})=>{if(eq){const u=Math.min((w-l-r)/(b-a),(h-t-m)/(d-c)),dx=(w-l-r-u*(b-a))/2,dy=(h-t-m-u*(d-c))/2;l+=dx;r+=dx;t+=dy;m+=dy}const X=v=>l+(v-a)/(b-a)*(w-l-r),Y=v=>h-m-(v-c)/(d-c)*(h-t-m),n=v=>(+v).toFixed(1),P=p=>`${n(X(p[0]))} ${n(Y(p[1]))}`;let s='';
+ const T=(x,y,k,cl='',an='middle')=>`<text x="${n(x)}" y="${n(y)}" text-anchor="${an}" class="${cl?'lb '+cl:'tx'}" style="font-size:15px">${k}</text>`;
+ const g={X,Y,out:()=>s,add:q=>{s+=q;return g},
+ // 坐標軸；xs、ys 是刻度 [[值,文字]…]
+ ax:(xs=[],ys=[],xl='x',yl='y')=>{const x0=X(Math.max(a,Math.min(b,0))),y0=Y(Math.max(c,Math.min(d,0)));if(c<=0&&d>=0)s+=`<path d="M${n(l-8)} ${n(y0)}H${n(w-r+6)}m-7 -4l7 4l-7 4" class="gl lt" style="fill:none"/>`+T(w-r+2,y0-9,xl);if(a<=0&&b>=0)s+=`<path d="M${n(x0)} ${n(h-m+8)}V${n(t-6)}m-4 7l4 -7l4 7" class="gl lt" style="fill:none"/>`+T(x0+13,Math.max(t+3,17),yl);
+  for(const[v,k]of xs)s+=`<path d="M${n(X(v))} ${n(y0-3)}v6" class="gl lt"/>`+T(X(v),y0+18,k);for(const[v,k]of ys)s+=`<path d="M${n(x0-3)} ${n(Y(v))}h6" class="gl lt"/>`+T(x0-7,Y(v)+5,k,'','end');return g},
+ grid:(dx=1,dy=dx)=>{let q='';for(let v=Math.ceil(a/dx)*dx;v<=b+1e-9;v+=dx)q+=`M${n(X(v))} ${n(Y(c))}V${n(Y(d))}`;for(let v=Math.ceil(c/dy)*dy;v<=d+1e-9;v+=dy)q+=`M${n(X(a))} ${n(Y(v))}H${n(X(b))}`;s+=`<path d="${q}" class="gl lt" style="opacity:.16"/>`;return g},
+ // 曲線：超出上下範圍的部分不畫
+ fn:(f,cl='a',x0=a,x1=b,st='')=>{const N=360,z=(d-c)*1e-6;let q='',on=0;for(let i=0;i<=N;i++){const x=x0+(x1-x0)*i/N,y=f(x),ok=y>=c-z&&y<=d+z;if(ok){if(!on&&i){let u=x-(x1-x0)/N,v=x;for(let k=0;k<30;k++){const e=(u+v)/2,ye=f(e);ye>=c-z&&ye<=d+z?v=e:u=e}if(Math.abs(f(v)-y)<(d-c)*.5)q+='M'+P([v,f(v)])+'L'+P([x,y]);else q+='M'+P([x,y])}else q+=(on?'L':'M')+P([x,y])}else if(on){let u=x-(x1-x0)/N,v=x;for(let k=0;k<30;k++){const e=(u+v)/2,ye=f(e);ye>=c-z&&ye<=d+z?u=e:v=e}q+='L'+P([u,f(u)])}on=ok}s+=`<path d="${q}" class="ln ${cl}" style="fill:none;${st}"/>`;return g},
+ seg:(p,q,cl='gl')=>{s+=`<path d="M${P(p)}L${P(q)}" class="${cl}" style="fill:none"/>`;return g},
+ poly:(ps,cl='pl e')=>{s+=`<path d="M${ps.map(P).join('L')}z" class="${cl}"/>`;return g},
+ // 函數和水平線（預設 x 軸）之間塗色
+ area:(f,x0,x1,cl='pl e',y0=0)=>{let q='';for(let i=0;i<=80;i++){const x=x0+(x1-x0)*i/80;q+='L'+P([x,Math.max(c,Math.min(d,f(x)))])}s+=`<path d="M${P([x0,y0])}${q}L${P([x1,y0])}z" class="${cl}"/>`;return g},
+ pt:(p,k='',cl='',o=[0,-10],an='middle')=>{s+=`<circle cx="${n(X(p[0]))}" cy="${n(Y(p[1]))}" r="4.5" class="${cl?'hd '+cl:'dkf'}"/>`+(k?T(X(p[0])+o[0],Y(p[1])+o[1]+5,k,cl,an):'');return g},
+ hole:(p,cl='a')=>{s+=`<circle cx="${n(X(p[0]))}" cy="${n(Y(p[1]))}" r="4.5" class="ln ${cl}" style="fill:var(--sun);stroke-width:2.2"/>`;return g},
+ text:(p,k,cl='',o=[0,0],an='middle')=>{s+=T(X(p[0])+o[0],Y(p[1])+o[1]+5,k,cl,an);return g},
+ vec:(p,q,cl='v',k='',o=[0,-12])=>{const A=[X(p[0]),Y(p[1])],B=[X(q[0]),Y(q[1])],L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<2)return g;const x=(B[0]-A[0])/L,y=(B[1]-A[1])/L,H=Math.min(12,L);s+=`<path d="M${n(A[0])} ${n(A[1])}L${n(B[0]-6*x)} ${n(B[1]-6*y)}" class="ln ${cl}"/><path d="M${n(B[0])} ${n(B[1])}L${n(B[0]-H*x-5*y)} ${n(B[1]-H*y+5*x)}L${n(B[0]-H*x+5*y)} ${n(B[1]-H*y-5*x)}z" class="hd ${cl}"/>`+(k?T((A[0]+B[0])/2+o[0],(A[1]+B[1])/2+o[1]+5,k,cl):'');return g},
+ // 弧：圓心 p、半徑 R（畫面像素）、從 t0 到 t1（弧度，逆時針為正）
+ arc:(p,R,t0,t1,cl='f',k='',dR=14)=>{const x=X(p[0]),y=Y(p[1]),at=u=>[x+R*Math.cos(u),y-R*Math.sin(u)],N=Math.max(2,Math.ceil(Math.abs(t1-t0)*14));let q='';for(let i=0;i<=N;i++)q+=(i?'L':'M')+at(t0+(t1-t0)*i/N).map(n).join(' ');const e=(t0+t1)/2;s+=`<path d="${q}" class="ln ${cl}" style="fill:none"/>`+(k?T(x+(R+dR)*Math.cos(e),y-(R+dR)*Math.sin(e)+5,k,cl):'');return g},
+ sector:(p,R,t0,t1,cl='pl e')=>{const x=X(p[0]),y=Y(p[1]),N=Math.max(2,Math.ceil(Math.abs(t1-t0)*14));let q=`M${n(x)} ${n(y)}`;for(let i=0;i<=N;i++){const u=t0+(t1-t0)*i/N;q+=`L${n(x+R*Math.cos(u))} ${n(y-R*Math.sin(u))}`}s+=`<path d="${q}z" class="${cl}"/>`;return g},
+ circ:(p,R,cl='gl lt')=>{s+=`<circle cx="${n(X(p[0]))}" cy="${n(Y(p[1]))}" r="${n(R)}" class="${cl}" style="fill:none"/>`;return g}};return g};
+// n/d 個 π 的寫法；常見的特殊角數值寫成根號
+const gcdN=(a,b)=>b?gcdN(b,a%b):Math.abs(a),piS=(n,d=1)=>{if(!n)return'0';const g=gcdN(n,d),p=n/g,q=d/g;return(p<0?'−':'')+(Math.abs(p)===1?'':Math.abs(p))+'π'+(q>1?'/'+q:'')},frS=(n,d)=>{const g=gcdN(n,d)*(d<0?-1:1);return(n/g<0?'−':'')+Math.abs(n/g)+(d/g>1?'/'+d/g:'')},
+ rtS=(v,k=3)=>{const T=[[0,'0'],[.5,'1/2'],[Math.SQRT1_2,'√2/2'],[Math.sqrt(3)/2,'√3/2'],[1,'1'],[(Math.sqrt(6)-Math.SQRT2)/4,'(√6 − √2)/4'],[(Math.sqrt(6)+Math.SQRT2)/4,'(√6 + √2)/4'],[Math.sqrt(3),'√3'],[Math.sqrt(3)/3,'√3/3'],[2-Math.sqrt(3),'2 − √3'],[2+Math.sqrt(3),'2 + √3']].find(q=>Math.abs(Math.abs(v)-q[0])<1e-9);return T?(v<-1e-9?/ [+−] /.test(T[1])&&T[1][0]!=='('?`−(${T[1]})`:'−'+T[1]:T[1]):num(v,k)};
