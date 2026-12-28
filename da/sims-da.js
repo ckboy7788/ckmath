@@ -1,0 +1,38 @@
+// 數學二 第 2 章 數據分析（都是平面圖）
+{const num=(v,n=2)=>(+v.toFixed(n)<0?'−':'')+String(+Math.abs(v).toFixed(n)),T=(x,y,k,c='tx',z=15,an='middle')=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${an}" class="${c}" style="font-size:${z}px">${k}</text>`,
+ box=(x,y,w,h,c,st='')=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" class="pl ${c}" style="${st}"/>`,
+ av=a=>a.reduce((x,y)=>x+y,0)/a.length,sg=a=>{const m=av(a);return Math.sqrt(av(a.map(x=>(x-m)**2)))},dotc=(x,y,c,r=7)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" class="hd ${c}"/>`,
+ // 尺：a 到 b，刻度間隔 q
+ rul=(a,b,q,y,l=22,r=338)=>{const X=v=>l+(v-a)/(b-a)*(r-l);let o=`<path d="M${l-8} ${y}H${r+8}" class="gl"/>`;for(let v=Math.ceil(a/q)*q;v<=b+1e-9;v+=q)o+=`<path d="M${X(v).toFixed(1)} ${y-4}v8" class="gl lt"/>`+T(X(v),y+21,num(v),'tx',13);return{X,o}},
+ stack=(V,X,y,c,r=5)=>{const k={};return V.map(v=>{const i=k[v]=(k[v]||0)+1;return dotc(X(v),y-r-3-(i-1)*(2*r+1),typeof c==='function'?c(v):c,r)}).join('')},
+ // 24 對標準化的數據：U、W 平均 0、標準差 1、互相垂直
+ [U,W]=(()=>{const z=a=>{const m=av(a),s=sg(a);return a.map(x=>(x-m)/s)};let q=7;const rd=()=>(q=q*16807%2147483647)/2147483647,n=()=>rd()+rd()+rd()-1.5,a=z(Array.from({length:24},(_,i)=>(i-11.5)/9+n()*.5));let b=z(Array.from({length:24},n));const d=av(a.map((x,i)=>x*b[i]));b=z(b.map((y,i)=>y-d*a[i]));return[a,b]})(),
+ PX=[1,2,3,4,5],PY=[2,4,5,4,5],lin=(m,c)=>`y = ${num(m)==='0'?'':(num(m)==='1'?'':num(m))+'x'}${num(m)==='0'?num(c):num(c)==='0'?'':(c<0?' − ':' + ')+num(Math.abs(c))}`;
+Object.assign(SPACE,{
+bal:{name:'平衡的位置',flat:1,h:190,ctl:[{k:'p',n:'第五個數據',min:0,max:20,step:1,v:6}],
+ draw:(_,s)=>{const V=[2,3,4,5,s.p],m=av(V),z=[...V].sort((a,b)=>a-b)[2],R=rul(0,20,5,100),K=[2,3,4,5].map(v=>dotc(R.X(v),89,'v',8)).join('');const y=[2,3,4,5].includes(s.p)?71:89,x=R.X(m);
+  return{svg:R.o+K+dotc(R.X(s.p),y,'a',8)+`<path d="M${x.toFixed(1)} 104l-13 26h26z" class="hd f"/>`+T(x,150,'平均數','lb f')+`<path d="M${R.X(z).toFixed(1)} 60V36" class="ln x dash"/>`+T(R.X(z),28,'中位數','lb x'),out:[['數據',[2,3,4,5].join('、')+'、'+s.p],[vb('平均數','f'),num(m)],[vb('中位數','x'),z]],say:s.p>9?'平均數被很大的數據拉過去，中位數沒有跟著跑。':'平均數是平衡的位置，中位數是排在最中間的數。'}}},
+pct:{name:'找出百分位數',flat:1,h:172,ctl:[{k:'k',n:'k（百分之幾）',min:5,max:95,step:5,v:40},{k:'n',n:'數據個數',min:8,max:12,step:1,v:12}],
+ draw:(_,s)=>{const D=[3,5,6,8,9,10,12,13,15,18,20,24].slice(0,s.n),p=s.n*s.k/100,i=Math.abs(p-Math.round(p))<1e-9,m=i?Math.round(p):Math.ceil(p),w=336/s.n,H=i?[m-1,m]:[m-1],v=i?(D[m-1]+D[m])/2:D[m-1];let o=T(180,24,'由小排到大','tx',14);
+  D.forEach((d,j)=>{const h=H.includes(j);o+=box(12+j*w+1.5,44,w-3,42,h?'pk':'e')+T(12+(j+.5)*w,71,d,h?'lb a':'tx',15)+T(12+(j+.5)*w,106,j+1,h?'lb a':'tx',12)});
+  o+=T(180,136,i?`第 ${m} 個和第 ${m+1} 個的平均`:`進位，取第 ${m} 個`,'lb f',17);return{svg:o,out:[['位置',`${s.n} × ${s.k/100} ＝ ${num(p)}`],[vb('P','a')+`（k＝${s.k}）`,num(v)]],say:i?'算出來是<b>整數</b>，要取兩個數的平均。':'算出來<b>不是整數</b>，無條件進位。'}}},
+sd:{name:'離均差的平方',flat:1,h:262,ctl:[{k:'k',n:'拉開的程度',min:0,max:2,step:.25,v:1},{k:'m',n:'整群的位置',min:7,max:13,step:1,v:10}],
+ draw:(_,s)=>{const V=[-3,-1,0,1,3].map(d=>s.m+d*s.k),R=rul(0,20,5,136),u=R.X(1)-R.X(0),S=2*s.k;let o='';for(const d of[-3,3,-1,1]){const L=Math.abs(d*s.k)*u;if(L)o+=box(d<0?R.X(s.m+d*s.k):R.X(s.m),136-L,L,L,d<0?'e':'pk')}
+  o=o+R.o.replace(/<text[^]*?<\/text>/g,'')+[0,5,10,15,20].filter(v=>v<s.m-.6||v>s.m+S+.6).map(v=>T(R.X(v),157,v,'tx',13)).join('')+V.map(v=>dotc(R.X(v),136,'v',6)).join('')+(S?box(R.X(s.m),142,S*u,S*u,'y')+(S>=1?T(R.X(s.m)+S*u/2,142+S*u+18,'σ','lb f',17):''):'')+`<path d="M${R.X(s.m).toFixed(1)} 22V228" class="ln f dash" style="stroke-width:1.6"/>`+T(R.X(s.m),16,'平均數 '+s.m,'lb f',14);
+  return{svg:o,out:[['數據',V.map(v=>num(v)).join('、')],['變異數 σ²',num(S*S)],[vb('標準差 σ','f'),num(S)]],say:S?'黃色正方形的面積是五個平方的<b>平均</b>，邊長就是標準差。':'全部都一樣，標準差是 <b>0</b>。'}}},
+trn:{name:'伸縮和平移',flat:1,h:250,ctl:[{k:'a',n:'乘上 a',min:-1,max:2,step:.5,v:1},{k:'b',n:'加上 b',min:-6,max:6,step:1,v:4}],
+ draw:(_,s)=>{const D=[2,4,4,4,5,5,7,9],V=D.map(x=>s.a*x+s.b),A=rul(-16,24,8,76),B=rul(-16,24,8,204),mk=(R,m,S,y)=>`<path d="M${R.X(m).toFixed(1)} ${y}v8" class="ln f" style="stroke-width:3"/>`+(S?`<path d="M${R.X(m-S).toFixed(1)} ${y+4}H${R.X(m+S).toFixed(1)}" class="ln f" style="stroke-width:3"/>`:'');
+  return{svg:A.o+B.o+stack(D,A.X,76,'v')+stack(V,B.X,204,'a',Math.min(5,s.a?5:4))+mk(A,5,2,72)+mk(B,5*s.a+s.b,2*Math.abs(s.a),200)+T(16,24,'原來的 x','lb v',15,'start')+T(16,132,'新的 y','lb a',15,'start'),out:[['x','平均 5，標準差 2'],[vb('y','a'),`平均 ${num(5*s.a+s.b)}，標準差 ${num(2*Math.abs(s.a))}`]],say:s.a===1?'只是整群一起移動，標準差<b>不變</b>。':s.a===0?'全部變成同一個數，標準差是 0。':`標準差變成 ${num(Math.abs(s.a))} 倍${s.a<0?'，左右也反過來':''}。`}}},
+zs:{name:'離平均幾個標準差',flat:1,h:170,ctl:[{k:'m',n:'全班平均',min:55,max:80,step:1,v:66,u:' 分'},{k:'s',n:'標準差',min:5,max:16,step:1,v:8,u:' 分'}],
+ draw:(_,s)=>{const R=rul(40,100,10,110),z=(78-s.m)/s.s;let o=R.o;for(let k=-4;k<=8;k++){const v=s.m+k*s.s;if(v<40||v>100)continue;o+=`<path d="M${R.X(v).toFixed(1)} 58V104" class="ln ${k?'v':'f'} ${k?'dash':''}" style="stroke-width:${k?1.6:2.6}"/>`+T(R.X(v),50,num(k),k?'lb v':'lb f',14)}
+  o+=dotc(R.X(78),110,'a',7)+T(R.X(78),153,'78 分','lb a',15)+T(180,22,'離平均幾個標準差','tx',14);return{svg:o,out:[['算式',`(78 − ${s.m}) ÷ ${s.s}`],[vb('z 分數','a'),num(z)]],say:z>0?'比平均高。平均越低、標準差越小，z 分數就越大。':z<0?'比平均低，z 分數是負的。':'剛好等於平均，z 分數是 0。'}}},
+sct:{name:'相關係數',flat:1,h:262,ctl:[{k:'r',n:'相關係數 r',min:-1,max:1,step:.1,v:.8}],
+ draw:(_,s)=>{const r=+s.r.toFixed(2),q=Math.sqrt(Math.max(0,1-r*r)),g=PL({x:[-2.7,2.7],y:[-2.7,2.7],h:262,l:50,r:50,t:12,m:22}),Y=U.map((x,i)=>r*x+q*W[i]);let a=0,b=0;g.seg([-2.6,-2.6],[2.6,-2.6],'gl').seg([-2.6,-2.6],[-2.6,2.6],'gl').seg([0,-2.6],[0,2.5],'ln f dash').seg([-2.6,0],[2.5,0],'ln f dash').text([2.6,-2.6],'x','',[14,0]).text([-2.6,2.6],'y','',[-13,4]);
+  U.forEach((x,i)=>{const p=x*Y[i]>0;p?a++:b++;g.add(dotc(g.X(x),g.Y(Math.max(-2.55,Math.min(2.55,Y[i]))),p?'x':'a',5))});return{svg:g.out(),out:[[vb('右上、左下','x'),a+' 個'],[vb('左上、右下','a'),b+' 個'],['r',num(r)]],say:Math.abs(r)>.99?'所有的點都在一條斜的直線上。':Math.abs(r)<.15?'四個角落都有，看不出直線的方向。':`${r>0?'正':'負'}相關，${Math.abs(r)>.65?'點很靠近一條直線':'但是點散得比較開'}。`}}},
+rec:{name:'兩個離均差相乘',flat:1,h:262,ctl:[{k:'t',n:'最右邊那一點的 y',min:0,max:8,step:1,v:5}],
+ draw:(_,s)=>{const Y=[2,4,5,4,s.t],m=av(Y),g=PL({x:[0,6],y:[-.4,8.6],h:262,l:36,r:20,t:14,m:26});let S=0,q=0;g.ax([1,2,3,4,5].map(v=>[v,v]),[2,4,6,8].map(v=>[v,v]));PX.forEach((x,i)=>{const p=(x-3)*(Y[i]-m);S+=p;q+=(Y[i]-m)**2;if(Math.abs(p)>1e-9)g.poly([[3,m],[x,m],[x,Y[i]],[3,Y[i]]],p>0?'pl gn':'pl pk')});g.seg([3,0],[3,8.4],'ln f dash').seg([.1,m],[5.9,m],'ln f dash');PX.forEach((x,i)=>g.pt([x,Y[i]],'',i===4?'a':'v'));const r=S/Math.sqrt(10*q);
+  return{svg:g.out(),out:[['每一點相乘',PX.map((x,i)=>num((x-3)*(Y[i]-m))).join('、')],['全部相加',num(S)],['r',num(r)]],say:Math.abs(S)<1e-9?'綠色和紅色剛好抵消，相關係數是 0。':S>0?'<b>綠色</b>（同號）比較多，正相關。':'<b>紅色</b>（異號）比較多，負相關。'}}},
+reg:{name:'讓正方形的總面積最小',flat:1,h:280,ctl:[{k:'m',n:'斜率',min:0,max:1.4,step:.1,v:.2},{k:'c',n:'x＝3 時的高度',min:3,max:5,step:.25,v:3.5}],
+ draw:(_,s)=>{const f=x=>s.c+s.m*(x-3),g=PL({x:[-.3,7],y:[-.3,7],h:280,l:16,r:16,t:16,m:24,eq:1});let S=0;g.ax([1,2,3,4,5,6].map(v=>[v,v]),[2,4,6].map(v=>[v,v]));PX.forEach((x,i)=>{const e=PY[i]-f(x),L=Math.abs(e);S+=e*e;if(L>1e-9)g.poly([[x,f(x)],[x+L,f(x)],[x+L,PY[i]],[x,PY[i]]],'pl y')});g.fn(f,'a',0,6.6);PX.forEach((x,i)=>g.pt([x,PY[i]],'','v'));g.hole([3,4],'f');const ok=Math.abs(S-2.4)<1e-9;
+  return{svg:g.out(),out:[[vb('直線','a'),lin(s.m,s.c-3*s.m)],['總面積',num(S,3)]],say:ok?'最小了！這就是最適直線，剛好通過平均數的點 (3, 4)。':'還可以更小。紫色圓圈是平均數的點。'}}}
+});}
