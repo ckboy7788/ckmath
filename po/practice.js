@@ -256,7 +256,7 @@ const PRACTICE={
  },
  "po-22": {
   "kind": "single",
-  "q": "<p><math displaystyle=\"true\"><mi>y</mi><mo>=</mo><mn>2</mn><mo stretchy=\"false\">(</mo><mi>x</mi><mo>−</mo><mn>3</mn><msup><mrow><mo stretchy=\"false\">)</mo></mrow><mrow><mn>3</mn></mrow></msup><mo>+</mo><mo stretchy=\"false\">(</mo><mi>x</mi><mo>−</mo><mn>3</mn><msup><mrow><mo stretchy=\"false\">)</mo></mrow><mrow><mn>2</mn></mrow></msup><mo>−</mo><mn>4</mn><mo stretchy=\"false\">(</mo><mi>x</mi><mo>−</mo><mn>3</mn><mo stretchy=\"false\">)</mo><mo>+</mo><mn>6</mn></math> 在 <math displaystyle=\"true\"><mi>x</mi><mo>=</mo><mn>3</mn></math> 附近的一次近似是？</p>",
+  "q": "<p><math displaystyle=\"true\"><mi>y</mi><mo>=</mo><mn>2</mn><mo stretchy=\"false\">(</mo><mi>x</mi><mo>−</mo><mn>3</mn><msup><mrow><mo stretchy=\"false\">)</mo></mrow><mrow><mn>3</mn></mrow></msup><mo>+</mo><mo stretchy=\"false\">(</mo><mi>x</mi><mo>−</mo><mn>3</mn><msup><mrow><mo stretchy=\"false\">)</mo></mrow><mrow><mn>2</mn></mrow></msup></math> <math displaystyle=\"true\"><mo form=\"prefix\" lspace=\"0\" rspace=\"0\">−</mo><mn>4</mn><mo stretchy=\"false\">(</mo><mi>x</mi><mo>−</mo><mn>3</mn><mo stretchy=\"false\">)</mo><mo>+</mo><mn>6</mn></math> 在 <math displaystyle=\"true\"><mi>x</mi><mo>=</mo><mn>3</mn></math> 附近的一次近似是？</p>",
   "op": [
    "<math displaystyle=\"true\"><mi>y</mi><mo>=</mo><mo form=\"prefix\" lspace=\"0\" rspace=\"0\">−</mo><mn>4</mn><mi>x</mi><mo>+</mo><mn>6</mn></math>",
    "<math displaystyle=\"true\"><mi>y</mi><mo>=</mo><mo form=\"prefix\" lspace=\"0\" rspace=\"0\">−</mo><mn>4</mn><mi>x</mi><mo>+</mo><mn>18</mn></math>",

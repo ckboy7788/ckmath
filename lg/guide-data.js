@@ -21,10 +21,27 @@ Object.assign(GK,{beta:'beta',div:'除以',log:'log ',abs:'絕對值',pm:'正負
 PRE.unshift(s=>s.split('$').map((x,i)=>i%2?x.replace(/(\\(?:le|ge|ne|approx|times))\s*-/g,'$1 負 ').replace(/>/g,' 大於 ').replace(/</g,' 小於 ').replace(/π/g,' 拍 ').replace(/α/g,'\\alpha ').replace(/β/g,'\\beta '):x.replace(/π/g,' 拍 ').replace(/α/g,' alpha ').replace(/β/g,' beta ').replace(/\bsin\b/g,'sine').replace(/\bcos\b/g,'cosine').replace(/\btan\b/g,'tangent')).join('$').replace(/°/g,'度'));Object.assign(GK,{tan:'tangent ',alpha:'alpha'});
 
 // 對數「以 2 為底」、指數「的 x 次方」的念法
-PRE.push(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\\log_\{?((?:\\frac\{\w+\}\{\w+\}|[\w.])+?)\}? ?(?=[\w\\({])/g,' \\log 以 $1 為底 ').replace(/\^\{((?:[^{}]|\{[^{}]*\})*)\}/g,' 的 $1 次方 ').replace(/\^(\d\d+|[a-z014-9])/g,' 的 $1 次方 ').replace(/⇔/g,' 就是 ').replace(/\\%/g,' percent ')+'$'));
+PRE.push(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\\overline\{([a-z]+)\}/g,' $1 的共軛 ').replace(/\\overline\{([A-Z][^{}]*)\}/g,' 線段 $1 ').replace(/\\log_\{?((?:\\frac\{\w+\}\{\w+\}|[\w.])+?)\}? ?(?=[\w\\({])/g,' \\log 以 $1 為底 ').replace(/\^\{((?:[^{}]|\{[^{}]*\})*)\}/g,' 的 $1 次方 ').replace(/\^(\d\d+|[a-z014-9])/g,' 的 $1 次方 ').replace(/⇔/g,' 就是 ').replace(/\\%/g,' percent ')+'$'));
 
 // 向量和差的長度、方程組、Δ 的念法
-Object.assign(GK,{sys:'方程組',overline:' 循環 ',Delta:' delta '});PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\|([^|]*\\vec\{\w+\}\s*[+-][^|]*)\|/g,' $1 的長度 ').replace(/Δ_(\w)/g,'\\Delta $1 ').replace(/Δ/g,'\\Delta ')+'$'));
+Object.assign(GK,{sim:' 服從 ',sys:'方程組',overline:' 循環 ',Delta:' delta '});PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\|([^|]*\\vec\{\w+\}\s*[+-][^|]*)\|/g,' $1 的長度 ').replace(/Δ_(\w)/g,'\\Delta $1 ').replace(/Δ/g,'\\Delta ')+'$'));
+
+// 求和符號、數列、極限的念法
+PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\\sum_\{(\w)=(\w+)\}\^\{?(\w+)\}?/g,(m,k,a,b)=>` ${k} 從 ${a} 到 ${b} ，全部相加， `).replace(/⟨([^⟩]*)⟩/g,' 數列 $1 ')+'$'));
+
+// 平均數、標準差、z 分數、百分位數的念法
+PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/μ_(\w)/g,' $1 的平均數 ').replace(/σ_(\w)/g,' $1 的標準差 ').replace(/μ/g,' 平均數 ').replace(/σ\^2/g,' 變異數 ').replace(/σ/g,' 標準差 ').replace(/S_\{(\w)(\w)\}/g,' S $1 $2 ')+'$'));
+
+// 排列數、組合數、交集聯集、階乘的念法
+PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/C\^\{?(\w+)\}?_\{?(\w+)\}?/g,' $1 選 $2 的組合數 ').replace(/P\^\{?(\w+)\}?_\{?(\w+)\}?/g,' $1 選 $2 的排列數 ').replace(/(\w)∩(\w)/g,' $1 交集 $2 ').replace(/(\w)∪(\w)/g,' $1 聯集 $2 ').replace(/n\(([^()]+)\)/g,' $1 的個數 ').replace(/(\w+)!/g,' $1 階乘 ')+'$'));
+
+// 三角比：角度名稱、sin² 的念法
+PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\\(sin|cos|tan)\^2/g,'\\$1 平方 ').replace(/\\(sin|cos|tan)\^\{-1\}/g,'反 \\$1 ').replace(/\\triangle/g,' 三角形 ')+'$'));
+PRE.unshift(s=>s.replace(/\+\s*\\cdots/g,' 一直加下去 ').replace(/\\cdots/g,' 一直下去 '));
+PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)'/g,' ($1) 的微分 ').replace(/([a-z])''/g,' $1 \\dprime ').replace(/([a-z])'/g,' $1 \\prime ')+'$'));
+Object.assign(GK,{prime:' prime ',dprime:' double prime ',int:'積分'});
+PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\\int_\{?([^{}^]+?)\}?\^(?:\{([^{}]+)\}|(\w))(.+?)d([xtr])/g,(m,a,b,c,f)=>` ${f} 從 ${a.replace(/^-/,' 負 ')} 積分到 ${b||c} ，`).replace(/\\int(.+?)d([xtr])/g,' $1 的不定積分 ')+'$'));
+PRE.unshift(s=>s.replace(/\\ev\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}\{([^{}]+)\}\{([^{}]+)\}/g,(m,f,a,b)=>` ${f} 從 ${a.replace(/^-/,' 負 ')} 代到 ${b} `));
 // 2-1 指數
 LS.push(
 {id:'a1a',sec:'a1',s:'往左走就是除',title:'整數指數與指數律',
@@ -37,7 +54,7 @@ LS.push(
  {k:'c',d:10,t:'比較很大的數時，把指數變成一樣，再比底數。例如 2 的 40 次方，就是 16 的 10 次方。',b:'$2^{40}=16^{10}$<br>$3^{30}=27^{10}$，比較大'}],
  tr:{init:{n:2,a:2},ctl:[ct('pw','n','指數 $n$'),ct('pw','a','底數 $a$')],task:[
   {t:'任務一：做出 $\\frac{1}{9}$。',say:'9 是 3 的 2 次方。',go:[[1,3],[0,-2]],ok:s=>s.a===3&&s.n===-2,r:'$3^{-2}=\\frac{1}{9}$。'},
-  {t:'任務二：不用指數 4，做出 $4^2$ 以外，另一個等於 **16** 的寫法。',set:{n:2,a:4},say:'16 也是 2 的次方。',go:[[1,2],[0,4]],ok:s=>s.a===2&&s.n===4,r:'$4^2=(2^2)^2=2^4$，次數相乘。'}]},
+  {t:'任務二：$4^2=16$。改用底數 **2**，也做出 **16**。',set:{n:2,a:4},say:'16 也是 2 的次方。',go:[[1,2],[0,4]],ok:s=>s.a===2&&s.n===4,r:'$4^2=(2^2)^2=2^4$，次數相乘。'}]},
  ck:{say:'先變成倒數。',q:'$2^{-3}\\times 2^5$ 是多少？',o:['4','$2^{-15}$','$\\frac{1}{4}$'],a:0,h:['','相乘時，指數是相加。','$-3+5$ 是正的 2。'],r:'$2^{-3+5}=2^2=4$。'},
  draw:dr({guess:()=>['pw',{n:1,a:2},,[]],r:u=>['pw',{n:u<4?2:3,a:2},,[0,1]],z:u=>['pw',{n:u<2.5?1:0,a:2},,[0,1]],n:u=>['pw',{n:u<2.5?-1:-2,a:2},,[0,1]],p:()=>['pw',{n:4,a:2},,[0,1]],c:()=>['pw',{n:4,a:2},,[1]],try:(u,s)=>['pw',s,,[0,1]],check:()=>['pw',{n:0,a:2},,[]]})},
 {id:'a2a',sec:'a2',s:'把一步分成幾小步',title:'分數指數與根式',

@@ -155,7 +155,7 @@ const PRACTICE={
    "9"
   ],
   "a": "A",
-  "sol": "<p>交點是 <span class=\"nb\"><math displaystyle=\"true\"><mi>x</mi><mo>=</mo><mo>±</mo><mn>3</mn></math>，</span><math displaystyle=\"true\"><mn>2</mn><msubsup><mrow><mo largeop=\"false\" stretchy=\"false\" lspace=\"0\" rspace=\"0\" style=\"font-size:1.55em\">∫</mo></mrow><mrow><mn>0</mn></mrow><mrow><mn>3</mn></mrow></msubsup><mo stretchy=\"false\">(</mo><mn>9</mn><mo>−</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo stretchy=\"false\">)</mo><mspace width=\".45em\"></mspace><mi>d</mi><mi>x</mi><mo>=</mo><mn>2</mn><mo stretchy=\"false\">(</mo><mn>27</mn><mo>−</mo><mn>9</mn><mo stretchy=\"false\">)</mo></math><wbr><span class=\"nb\"><math displaystyle=\"true\"><mo>=</mo><mn>36</mn></math>。</span></p>"
+  "sol": "<p>交點是 <span class=\"nb\"><math displaystyle=\"true\"><mi>x</mi><mo>=</mo><mo form=\"prefix\" lspace=\"0\" rspace=\"0\">±</mo><mn>3</mn></math>，</span><math displaystyle=\"true\"><mn>2</mn><msubsup><mrow><mo largeop=\"false\" stretchy=\"false\" lspace=\"0\" rspace=\"0\" style=\"font-size:1.55em\">∫</mo></mrow><mrow><mn>0</mn></mrow><mrow><mn>3</mn></mrow></msubsup><mo stretchy=\"false\">(</mo><mn>9</mn><mo>−</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo stretchy=\"false\">)</mo><mspace width=\".45em\"></mspace><mi>d</mi><mi>x</mi><mo>=</mo><mn>2</mn><mo stretchy=\"false\">(</mo><mn>27</mn><mo>−</mo><mn>9</mn><mo stretchy=\"false\">)</mo></math><wbr><span class=\"nb\"><math displaystyle=\"true\"><mo>=</mo><mn>36</mn></math>。</span></p>"
  },
  "ig-14": {
   "kind": "single",

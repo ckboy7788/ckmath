@@ -278,7 +278,7 @@ const PRACTICE={
    "4"
   ],
   "a": "BD",
-  "sol": "<p>行列式 <span class=\"nb\"><math displaystyle=\"true\"><msup><mrow><mi>k</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>−</mo><mn>4</mn><mo>=</mo><mn>0</mn></math>，</span>所以 <span class=\"nb\"><math displaystyle=\"true\"><mi>k</mi><mo>=</mo><mo>±</mo><mn>2</mn></math>。</span></p>"
+  "sol": "<p>行列式 <span class=\"nb\"><math displaystyle=\"true\"><msup><mrow><mi>k</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>−</mo><mn>4</mn><mo>=</mo><mn>0</mn></math>，</span>所以 <span class=\"nb\"><math displaystyle=\"true\"><mi>k</mi><mo>=</mo><mo form=\"prefix\" lspace=\"0\" rspace=\"0\">±</mo><mn>2</mn></math>。</span></p>"
  },
  "mx-24": {
   "kind": "single",

@@ -21,10 +21,27 @@ Object.assign(GK,{beta:'beta',div:'除以',log:'log ',abs:'絕對值',pm:'正負
 PRE.unshift(s=>s.split('$').map((x,i)=>i%2?x.replace(/(\\(?:le|ge|ne|approx|times))\s*-/g,'$1 負 ').replace(/>/g,' 大於 ').replace(/</g,' 小於 ').replace(/π/g,' 拍 ').replace(/α/g,'\\alpha ').replace(/β/g,'\\beta '):x.replace(/π/g,' 拍 ').replace(/α/g,' alpha ').replace(/β/g,' beta ').replace(/\bsin\b/g,'sine').replace(/\bcos\b/g,'cosine').replace(/\btan\b/g,'tangent')).join('$').replace(/°/g,'度'));Object.assign(GK,{tan:'tangent ',alpha:'alpha'});
 
 // 對數「以 2 為底」、指數「的 x 次方」的念法
-PRE.push(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\\log_\{?((?:\\frac\{\w+\}\{\w+\}|[\w.])+?)\}? ?(?=[\w\\({])/g,' \\log 以 $1 為底 ').replace(/\^\{((?:[^{}]|\{[^{}]*\})*)\}/g,' 的 $1 次方 ').replace(/\^(\d\d+|[a-z014-9])/g,' 的 $1 次方 ').replace(/⇔/g,' 就是 ').replace(/\\%/g,' percent ')+'$'));
+PRE.push(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\\overline\{([a-z]+)\}/g,' $1 的共軛 ').replace(/\\overline\{([A-Z][^{}]*)\}/g,' 線段 $1 ').replace(/\\log_\{?((?:\\frac\{\w+\}\{\w+\}|[\w.])+?)\}? ?(?=[\w\\({])/g,' \\log 以 $1 為底 ').replace(/\^\{((?:[^{}]|\{[^{}]*\})*)\}/g,' 的 $1 次方 ').replace(/\^(\d\d+|[a-z014-9])/g,' 的 $1 次方 ').replace(/⇔/g,' 就是 ').replace(/\\%/g,' percent ')+'$'));
 
 // 向量和差的長度、方程組、Δ 的念法
-Object.assign(GK,{sys:'方程組',overline:' 循環 ',Delta:' delta '});PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\|([^|]*\\vec\{\w+\}\s*[+-][^|]*)\|/g,' $1 的長度 ').replace(/Δ_(\w)/g,'\\Delta $1 ').replace(/Δ/g,'\\Delta ')+'$'));
+Object.assign(GK,{sim:' 服從 ',sys:'方程組',overline:' 循環 ',Delta:' delta '});PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\|([^|]*\\vec\{\w+\}\s*[+-][^|]*)\|/g,' $1 的長度 ').replace(/Δ_(\w)/g,'\\Delta $1 ').replace(/Δ/g,'\\Delta ')+'$'));
+
+// 求和符號、數列、極限的念法
+PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\\sum_\{(\w)=(\w+)\}\^\{?(\w+)\}?/g,(m,k,a,b)=>` ${k} 從 ${a} 到 ${b} ，全部相加， `).replace(/⟨([^⟩]*)⟩/g,' 數列 $1 ')+'$'));
+
+// 平均數、標準差、z 分數、百分位數的念法
+PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/μ_(\w)/g,' $1 的平均數 ').replace(/σ_(\w)/g,' $1 的標準差 ').replace(/μ/g,' 平均數 ').replace(/σ\^2/g,' 變異數 ').replace(/σ/g,' 標準差 ').replace(/S_\{(\w)(\w)\}/g,' S $1 $2 ')+'$'));
+
+// 排列數、組合數、交集聯集、階乘的念法
+PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/C\^\{?(\w+)\}?_\{?(\w+)\}?/g,' $1 選 $2 的組合數 ').replace(/P\^\{?(\w+)\}?_\{?(\w+)\}?/g,' $1 選 $2 的排列數 ').replace(/(\w)∩(\w)/g,' $1 交集 $2 ').replace(/(\w)∪(\w)/g,' $1 聯集 $2 ').replace(/n\(([^()]+)\)/g,' $1 的個數 ').replace(/(\w+)!/g,' $1 階乘 ')+'$'));
+
+// 三角比：角度名稱、sin² 的念法
+PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\\(sin|cos|tan)\^2/g,'\\$1 平方 ').replace(/\\(sin|cos|tan)\^\{-1\}/g,'反 \\$1 ').replace(/\\triangle/g,' 三角形 ')+'$'));
+PRE.unshift(s=>s.replace(/\+\s*\\cdots/g,' 一直加下去 ').replace(/\\cdots/g,' 一直下去 '));
+PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)'/g,' ($1) 的微分 ').replace(/([a-z])''/g,' $1 \\dprime ').replace(/([a-z])'/g,' $1 \\prime ')+'$'));
+Object.assign(GK,{prime:' prime ',dprime:' double prime ',int:'積分'});
+PRE.unshift(s=>s.replace(/\$(.+?)\$/g,(m,x)=>'$'+x.replace(/\\int_\{?([^{}^]+?)\}?\^(?:\{([^{}]+)\}|(\w))(.+?)d([xtr])/g,(m,a,b,c,f)=>` ${f} 從 ${a.replace(/^-/,' 負 ')} 積分到 ${b||c} ，`).replace(/\\int(.+?)d([xtr])/g,' $1 的不定積分 ')+'$'));
+PRE.unshift(s=>s.replace(/\\ev\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}\{([^{}]+)\}\{([^{}]+)\}/g,(m,f,a,b)=>` ${f} 從 ${a.replace(/^-/,' 負 ')} 代到 ${b} `));
 // 3-1 多項式的運算與應用
 LS.push(
 {id:'a1a',sec:'a1',s:'不展開也算得出來',title:'係數的和',
@@ -158,7 +175,7 @@ LS.push(
  {k:'s',d:9,t:'兩個交點重合，就是完全平方。大於 0 的時候，要去掉那一個點。',b:'$(x-2)^2>0$：$x\\ne 2$'}],
  tr:{init:{m:0,a:-2,b:3},ctl:[ct('qin','m','大於或小於'),ct('qin','a'),ct('qin','b')],task:[
   {t:'任務一：做出解是 $-1<x<4$ 的不等式。',say:'中間，是大於還是小於？',go:[[0,1],[1,-1],[2,4]],ok:s=>s.m===1&&Math.min(s.a,s.b)===-1&&Math.max(s.a,s.b)===4,r:'$(x+1)(x-4)<0$。'},
-  {t:'任務二：做出 $x^2-2x-3>0$。',set:{m:1,a:0,b:0},say:'先分解。相乘是負 3，相加是 2。',go:[[0,0],[1,-1],[2,3]],ok:s=>s.m===0&&Math.min(s.a,s.b)===-1&&Math.max(s.a,s.b)===3,r:'$(x+1)(x-3)>0$，$x<-1$ 或 $x>3$。'}]},
+  {t:'任務二：做出 $x^2-2x-3>0$。',set:{m:1,a:0,b:0},say:'先分解。兩個根相乘是負 3，相加是 2。',go:[[0,0],[1,-1],[2,3]],ok:s=>s.m===0&&Math.min(s.a,s.b)===-1&&Math.max(s.a,s.b)===3,r:'$(x+1)(x-3)>0$，$x<-1$ 或 $x>3$。'}]},
  ck:{say:'先把最高次變成正的。',q:'$-x^2+9>0$ 的解是？',o:['$x>3$ 或 $x<-3$','$-3<x<3$','$x<3$'],a:1,h:['同乘 −1 以後，方向要相反。','','還有負的那一邊。'],r:'$x^2-9<0$，解是中間 $-3<x<3$。'},
  draw:dr({guess:()=>['par',{a:1,h:2,k:-2},,[]],f:()=>['qin',{m:'g',a:-2,b:3},,[1]],l:()=>['qin',{m:'l',a:-2,b:3},,[1]],d:()=>['dsc',{a:1,c:2},,[1]],s:()=>['qin',{m:'g',a:2,b:2},,[0,1]],try:(u,s)=>['qin',s,,[0,1]],check:()=>['qin',{m:'l',a:0,b:0},,[]]})},
 {id:'c4a',sec:'c4',s:'穿過去或彈回來',title:'高次不等式',
